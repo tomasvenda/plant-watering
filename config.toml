@@ -10,3 +10,7 @@ samples = 10         # readings averaged per measurement
 bus = 0
 device = 0           # CE0 = Pi pin 24
 max_speed_hz = 1_000_000
+
+[tank]
+float_gpio = 22
+closed_means_water = true   # CLOSED = water present, OPEN = tank empty

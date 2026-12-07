@@ -17,6 +17,10 @@ adc_channel = 0
 raw_dry = 2888
 raw_wet = 1970
 samples = 10
+
+[tank]
+float_gpio = 22
+closed_means_water = true
 """
 
 
@@ -32,6 +36,8 @@ def test_valid_config_loads(tmp_path: Path) -> None:
     assert config.soil.raw_dry == 2888
     assert config.soil.raw_wet == 1970
     assert config.spi.max_speed_hz == 1_000_000
+    assert config.tank.float_gpio == 22
+    assert config.tank.closed_means_water is True
 
 
 def test_real_config_file_is_valid() -> None:
@@ -48,6 +54,8 @@ def test_real_config_file_is_valid() -> None:
         ("samples = 10", "samples = true", "must be a whole number"),
         ("samples = 10\n", "", "missing 'samples'"),
         ("[soil]", "[soyl]", r"no \[soil\] section"),
+        ("float_gpio = 22", "float_gpio = 40", "must be between 2 and 27"),
+        ("closed_means_water = true", 'closed_means_water = "yes"', "must be true or false"),
     ],
 )
 def test_bad_values_are_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:

@@ -28,5 +28,5 @@ strict = true
 testpaths = ["tests"]
 
 [[tool.mypy.overrides]]
-module = ["spidev"]
+module = ["spidev", "gpiozero"]
 ignore_missing_imports = true

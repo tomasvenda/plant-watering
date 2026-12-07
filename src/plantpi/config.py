@@ -28,6 +28,15 @@ def _get_int(table: dict[str, Any], section: str, key: str, *, low: int, high: i
     return value
 
 
+def _get_bool(table: dict[str, Any], section: str, key: str) -> bool:
+    if key not in table:
+        raise ConfigError(f"[{section}] is missing '{key}'")
+    value = table[key]
+    if not isinstance(value, bool):
+        raise ConfigError(f"[{section}] {key} must be true or false, got {value!r}")
+    return value
+
+
 @dataclass(frozen=True)
 class SpiConfig:
     bus: int
@@ -44,9 +53,16 @@ class SoilConfig:
 
 
 @dataclass(frozen=True)
+class TankConfig:
+    float_gpio: int
+    closed_means_water: bool
+
+
+@dataclass(frozen=True)
 class Config:
     spi: SpiConfig
     soil: SoilConfig
+    tank: TankConfig
 
 
 def load_config(path: str | Path) -> Config:
@@ -62,6 +78,7 @@ def load_config(path: str | Path) -> Config:
 
     spi = _get_section(raw, "spi")
     soil = _get_section(raw, "soil")
+    tank = _get_section(raw, "tank")
     config = Config(
         spi=SpiConfig(
             bus=_get_int(spi, "spi", "bus", low=0, high=10),
@@ -74,6 +91,10 @@ def load_config(path: str | Path) -> Config:
             raw_dry=_get_int(soil, "soil", "raw_dry", low=0, high=4095),  # 12-bit ADC
             raw_wet=_get_int(soil, "soil", "raw_wet", low=0, high=4095),
             samples=_get_int(soil, "soil", "samples", low=1, high=100),
+        ),
+        tank=TankConfig(
+            float_gpio=_get_int(tank, "tank", "float_gpio", low=2, high=27),
+            closed_means_water=_get_bool(tank, "tank", "closed_means_water"),
         ),
     )
 
