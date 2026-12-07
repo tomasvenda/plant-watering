@@ -1,24 +1,34 @@
-"""Hardware test: BH1750 light sensor on I2C bus 1, address 0x23."""
+"""Hardware test: BH1750 light sensor through the plantpi driver. Ctrl+C to stop."""
 
 import time
+from pathlib import Path
 
-from smbus2 import SMBus, i2c_msg
+from plantpi.config import load_config
+from plantpi.hardware.bh1750 import Bh1750
+from plantpi.hardware.errors import SensorError
+from plantpi.hardware.i2c import Smbus2Bus
 
-I2C_BUS = 1
-ADDRESS = 0x23
-CONTINUOUS_HIGH_RES = 0x10  # measure continuously, 1 lux resolution
-
-
-def read_lux(bus: SMBus) -> float:
-    msg = i2c_msg.read(ADDRESS, 2)
-    bus.i2c_rdwr(msg)
-    high, low = list(msg)
-    return ((high << 8) | low) / 1.2
+CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.toml"
 
 
-with SMBus(I2C_BUS) as bus:
-    bus.write_byte(ADDRESS, CONTINUOUS_HIGH_RES)
-    time.sleep(0.2)  # first measurement takes ~180 ms
-    while True:
-        print(f"Light: {read_lux(bus):8.1f} lux")
-        time.sleep(1)
+def main() -> None:
+    config = load_config(CONFIG_PATH)
+    bus = Smbus2Bus(config.i2c.bus)
+    sensor = Bh1750(bus, config.i2c.bh1750_address)
+
+    print("Reading light every second. Cover the sensor, then shine a torch on it. Ctrl+C to stop.")
+    try:
+        while True:
+            try:
+                print(f"Light: {sensor.read_lux():8.1f} lux")
+            except SensorError as e:
+                print(f"Light: ERROR {e}")
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        bus.close()
+
+
+if __name__ == "__main__":
+    main()

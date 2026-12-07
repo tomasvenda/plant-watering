@@ -14,3 +14,8 @@ max_speed_hz = 1_000_000
 [tank]
 float_gpio = 22
 closed_means_water = true   # CLOSED = water present, OPEN = tank empty
+
+[i2c]
+bus = 1
+bme280_address = 0x76
+bh1750_address = 0x23

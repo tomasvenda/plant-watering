@@ -59,8 +59,16 @@ class TankConfig:
 
 
 @dataclass(frozen=True)
+class I2cConfig:
+    bus: int
+    bme280_address: int
+    bh1750_address: int
+
+
+@dataclass(frozen=True)
 class Config:
     spi: SpiConfig
+    i2c: I2cConfig
     soil: SoilConfig
     tank: TankConfig
 
@@ -79,6 +87,7 @@ def load_config(path: str | Path) -> Config:
     spi = _get_section(raw, "spi")
     soil = _get_section(raw, "soil")
     tank = _get_section(raw, "tank")
+    i2c = _get_section(raw, "i2c")
     config = Config(
         spi=SpiConfig(
             bus=_get_int(spi, "spi", "bus", low=0, high=10),
@@ -92,6 +101,11 @@ def load_config(path: str | Path) -> Config:
             raw_wet=_get_int(soil, "soil", "raw_wet", low=0, high=4095),
             samples=_get_int(soil, "soil", "samples", low=1, high=100),
         ),
+        i2c=I2cConfig(
+            bus=_get_int(i2c, "i2c", "bus", low=0, high=20),
+            bme280_address=_get_int(i2c, "i2c", "bme280_address", low=0x08, high=0x77),
+            bh1750_address=_get_int(i2c, "i2c", "bh1750_address", low=0x08, high=0x77),
+        ),
         tank=TankConfig(
             float_gpio=_get_int(tank, "tank", "float_gpio", low=2, high=27),
             closed_means_water=_get_bool(tank, "tank", "closed_means_water"),
@@ -103,4 +117,8 @@ def load_config(path: str | Path) -> Config:
             "[soil] raw_dry must be greater than raw_wet "
             "(this sensor reads lower when the soil is wetter)"
         )
+
+    if config.i2c.bme280_address == config.i2c.bh1750_address:
+        raise ConfigError("[i2c] the BME280 and BH1750 cannot have the same address")
+
     return config

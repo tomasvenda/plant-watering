@@ -21,6 +21,11 @@ samples = 10
 [tank]
 float_gpio = 22
 closed_means_water = true
+
+[i2c]
+bus = 1
+bme280_address = 0x76
+bh1750_address = 0x23
 """
 
 
@@ -38,6 +43,7 @@ def test_valid_config_loads(tmp_path: Path) -> None:
     assert config.spi.max_speed_hz == 1_000_000
     assert config.tank.float_gpio == 22
     assert config.tank.closed_means_water is True
+    assert config.i2c.bme280_address == 0x76
 
 
 def test_real_config_file_is_valid() -> None:
@@ -56,6 +62,8 @@ def test_real_config_file_is_valid() -> None:
         ("[soil]", "[soyl]", r"no \[soil\] section"),
         ("float_gpio = 22", "float_gpio = 40", "must be between 2 and 27"),
         ("closed_means_water = true", 'closed_means_water = "yes"', "must be true or false"),
+        ("bh1750_address = 0x23", "bh1750_address = 0x80", "must be between 8 and 119"),
+        ("bh1750_address = 0x23", "bh1750_address = 0x76", "cannot have the same address"),
     ],
 )
 def test_bad_values_are_rejected(tmp_path: Path, old: str, new: str, message: str) -> None:
