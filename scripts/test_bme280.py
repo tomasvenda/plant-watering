@@ -1,20 +1,40 @@
-"""Hardware test: BME280 air sensor on I2C bus 1."""
+"""Hardware test: BME280 air sensor through the plantpi driver. Ctrl+C to stop."""
 
 import time
+from pathlib import Path
 
-import bme280
-from smbus2 import SMBus
+from plantpi.config import load_config
+from plantpi.hardware.bme280 import Bme280, open_bme280_sampler
+from plantpi.hardware.errors import SensorError
+from plantpi.hardware.i2c import Smbus2Bus
 
-I2C_BUS = 1
-ADDRESS = 0x76
+CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.toml"
 
-with SMBus(I2C_BUS) as bus:
-    calibration = bme280.load_calibration_params(bus, ADDRESS)
-    while True:
-        data = bme280.sample(bus, ADDRESS, calibration)
-        print(
-            f"Temp: {data.temperature:5.1f} °C   "
-            f"Humidity: {data.humidity:5.1f} %   "
-            f"Pressure: {data.pressure:7.1f} hPa"
-        )
-        time.sleep(1)
+
+def main() -> None:
+    config = load_config(CONFIG_PATH)
+    bus = Smbus2Bus(config.i2c.bus)
+    address = config.i2c.bme280_address
+    sensor = Bme280(open_bme280_sampler(bus, address), address)
+
+    print("Reading air every second. Breathe on the sensor to see humidity rise. Ctrl+C to stop.")
+    try:
+        while True:
+            try:
+                air = sensor.read()
+                print(
+                    f"Temp: {air.temperature_c:5.1f} °C   "
+                    f"Humidity: {air.humidity_percent:5.1f} %   "
+                    f"Pressure: {air.pressure_hpa:7.1f} hPa"
+                )
+            except SensorError as e:
+                print(f"Air: ERROR {e}")
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        bus.close()
+
+
+if __name__ == "__main__":
+    main()
