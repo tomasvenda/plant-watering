@@ -1,0 +1,30 @@
+repos:
+  # General file hygiene, for all files (not only Python)
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace      # remove spaces at line ends
+      - id: end-of-file-fixer        # make sure files end with a newline
+      - id: check-toml               # config.toml / pyproject.toml are valid
+      - id: check-yaml               # this file (and later CI files) are valid
+      - id: check-added-large-files  # stop photos/videos being committed by accident
+
+  # Our own tools, run from the project's .venv
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: .venv/bin/ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: .venv/bin/ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: .venv/bin/mypy
+        language: system
+        types: [python]
+        pass_filenames: false
