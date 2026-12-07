@@ -1,0 +1,12 @@
+# Plant watering system configuration
+
+[soil]
+adc_channel = 0      # MCP3208 input the soil sensor is wired to (CH0 = chip pin 1)
+raw_dry = 2888       # reading in air (0 %)
+raw_wet = 1970       # reading in water up to the line (100 %)
+samples = 10         # readings averaged per measurement
+
+[spi]
+bus = 0
+device = 0           # CE0 = Pi pin 24
+max_speed_hz = 1_000_000
