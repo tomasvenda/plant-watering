@@ -1,4 +1,5 @@
 """Hardware test: BH1750 light sensor on I2C bus 1, address 0x23."""
+
 import time
 
 from smbus2 import SMBus, i2c_msg
@@ -12,7 +13,7 @@ def read_lux(bus: SMBus) -> float:
     msg = i2c_msg.read(ADDRESS, 2)
     bus.i2c_rdwr(msg)
     high, low = list(msg)
-    return ((high << 8) | low) / 1.2  
+    return ((high << 8) | low) / 1.2
 
 
 with SMBus(I2C_BUS) as bus:

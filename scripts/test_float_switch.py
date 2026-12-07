@@ -1,4 +1,5 @@
 """Hardware test: float switch on GPIO22 (pin 15) to GND (pin 9)."""
+
 from signal import pause
 
 from gpiozero import Button

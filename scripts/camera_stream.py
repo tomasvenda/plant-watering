@@ -15,15 +15,15 @@ import socketserver
 from http import server
 from threading import Condition
 
+from libcamera import controls
 from picamera2 import Picamera2
 from picamera2.encoders import JpegEncoder
 from picamera2.outputs import FileOutput
-from libcamera import controls
 
 PORT = 8000
-RESOLUTION = (640, 480)    # raise to (1280, 720) once the stream is stable
-FRAMERATE = 10             # frames per second; plenty for watching a plant
-JPEG_QUALITY = 60          # 1-100; lower = smaller frames = less Wi-Fi load
+RESOLUTION = (640, 480)  # raise to (1280, 720) once the stream is stable
+FRAMERATE = 10  # frames per second; plenty for watching a plant
+JPEG_QUALITY = 60  # 1-100; lower = smaller frames = less Wi-Fi load
 
 PAGE = """\
 <!doctype html>
@@ -98,11 +98,13 @@ class StreamingServer(socketserver.ThreadingMixIn, server.HTTPServer):
 
 
 picam2 = Picamera2()
-frame_us = int(1_000_000 / FRAMERATE)   # frame duration in microseconds
-picam2.configure(picam2.create_video_configuration(
-    main={"size": RESOLUTION},
-    controls={"FrameDurationLimits": (frame_us, frame_us)},
-))
+frame_us = int(1_000_000 / FRAMERATE)  # frame duration in microseconds
+picam2.configure(
+    picam2.create_video_configuration(
+        main={"size": RESOLUTION},
+        controls={"FrameDurationLimits": (frame_us, frame_us)},
+    )
+)
 output = StreamingOutput()
 picam2.start_recording(JpegEncoder(q=JPEG_QUALITY), FileOutput(output))
 # Camera Module 3 has autofocus: keep refocusing continuously
